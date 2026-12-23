@@ -1,0 +1,546 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Quantico:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+.fl-cal *,.fl-cal *::before,.fl-cal *::after{box-sizing:border-box;margin:0;padding:0}
+.fl-cal{font-family:'Quantico','Chakra Petch',sans-serif;color:#111;max-width:1080px;margin:0 auto;padding:40px 18px 72px}
+.fl-cal .eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(232,0,45,.07);border:1px solid rgba(232,0,45,.18);border-radius:20px;padding:5px 12px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#E8002D;margin-bottom:14px}
+.fl-cal .eyebrow-dot{width:6px;height:6px;border-radius:50%;background:#E8002D;animation:fl-pulse 1.5s ease-in-out infinite;flex-shrink:0}
+.fl-cal h1.cal-title{font-family:'Quantico','Chakra Petch',sans-serif;font-size:clamp(30px,7vw,56px);font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;margin-bottom:10px;color:#111}
+.fl-cal h1.cal-title em{color:#E8002D;font-style:normal}
+.fl-cal .cal-sub{font-size:14px;color:#555;line-height:1.6;max-width:580px;margin-bottom:22px}
+.fl-cal .stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:0}
+.fl-cal .stat{background:#F6F6F6;border:1px solid #E5E5E5;border-radius:10px;padding:11px 16px;display:flex;align-items:center;gap:10px;flex:1;min-width:110px}
+.fl-cal .stat-num{font-family:'Quantico','Chakra Petch',sans-serif;font-size:26px;font-weight:700;line-height:1}
+.fl-cal .stat-lbl{font-size:11px;color:#888;line-height:1.35}
+.fl-cal .progress{margin:28px 0 32px}
+.fl-cal .progress-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.fl-cal .progress-title{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#888}
+.fl-cal .progress-count{font-family:'Quantico','Chakra Petch',sans-serif;font-size:13px;color:#888}
+.fl-cal .dots{display:flex;flex-wrap:wrap;gap:5px}
+.fl-cal .dot{width:26px;height:10px;border-radius:3px;transition:transform .15s;cursor:default}
+.fl-cal .dot:hover{transform:scaleY(1.5)}
+.fl-cal .dot-done{background:#CECECE}
+.fl-cal .dot-live{background:#E8002D;animation:fl-glow 1.5s ease-in-out infinite}
+.fl-cal .dot-next{background:rgba(232,0,45,.3)}
+.fl-cal .dot-future{background:#EBEBEB;border:1px solid #DDD}
+.fl-cal .dot-cancelled{background:repeating-linear-gradient(45deg,#ddd,#ddd 2px,#f5f5f5 2px,#f5f5f5 6px);border:1px solid #ccc;opacity:.7}
+.fl-cal .wnew{background:rgba(232,0,45,.04);border:1px solid rgba(232,0,45,.13);border-radius:12px;padding:18px 20px;margin-bottom:30px}
+.fl-cal .wnew-title{font-family:'Quantico','Chakra Petch',sans-serif;font-size:17px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#E8002D;margin-bottom:10px}
+.fl-cal .wnew ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+.fl-cal .wnew li{font-size:13px;color:#444;line-height:1.5;padding-left:16px;position:relative}
+.fl-cal .wnew li::before{content:'›';position:absolute;left:0;color:#E8002D;font-weight:700}
+.fl-cal .wnew li strong{color:#111}
+.fl-cal .filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.fl-cal .fbtn{padding:7px 14px;border:1px solid #E0E0E0;border-radius:8px;background:#F5F5F5;font-family:'Quantico','Chakra Petch',sans-serif;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#777;cursor:pointer;transition:all .2s}
+.fl-cal .fbtn:hover{color:#111;border-color:#bbb}
+.fl-cal .fbtn.on{background:#E8002D;border-color:#E8002D;color:#fff}
+.fl-cal .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.fl-cal .card{background:#fff;border:1px solid #E5E5E5;border-radius:12px;overflow:hidden;transition:border-color .2s,box-shadow .2s,transform .2s;position:relative}
+.fl-cal .card:hover{border-color:#C0C0C0;box-shadow:0 4px 16px rgba(0,0,0,.07);transform:translateY(-2px)}
+.fl-cal .card-done{opacity:.48}
+.fl-cal .card-done:hover{opacity:.7}
+.fl-cal .card-cancelled{opacity:.38;filter:grayscale(30%)}
+.fl-cal .card-cancelled:hover{opacity:.55}
+.fl-cal .card-cancelled .cname{text-decoration:line-through;color:#aaa}
+.fl-cal .card-live{border-color:#E8002D !important;box-shadow:0 0 0 1px rgba(232,0,45,.12) !important}
+.fl-cal .card.hidden{display:none}
+.fl-cal .card-live::before{content:'';position:absolute;inset:0;border-radius:12px;pointer-events:none;border:1px solid #E8002D;animation:fl-ring 2s ease-out infinite}
+.fl-cal .ctop{padding:13px 15px 0;display:flex;align-items:flex-start;gap:10px}
+.fl-cal .cround{font-family:'Quantico','Chakra Petch',sans-serif;font-size:26px;font-weight:700;color:#DEDEDE;line-height:1;flex-shrink:0;width:32px;text-align:right}
+.fl-cal .card-live .cround{color:#E8002D}
+.fl-cal .card-done .cround{color:#E0E0E0}
+.fl-cal .cflag{font-size:20px;flex-shrink:0;margin-top:2px}
+.fl-cal .chead{flex:1;min-width:0}
+.fl-cal .cname{font-family:'Quantico','Chakra Petch',sans-serif;font-size:16px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;line-height:1.2;color:#111}
+.fl-cal .card-done .cname{color:#AAAAAA}
+.fl-cal .cvenue{font-size:11px;color:#999;margin-top:2px}
+.fl-cal .cbadges{display:flex;flex-wrap:wrap;gap:4px;padding:9px 15px 0}
+.fl-cal .badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:4px}
+.fl-cal .b-visa{background:rgba(26,158,100,.1);color:#1A9E64;border:1px solid rgba(26,158,100,.18)}
+.fl-cal .b-novisa{background:#F5F5F5;color:#BBBBBB;border:1px solid #EBEBEB}
+.fl-cal .b-tour{background:rgba(60,100,220,.07);color:#3C64DC;border:1px solid rgba(60,100,220,.14)}
+.fl-cal .b-night{background:rgba(110,70,190,.07);color:#6E46BE;border:1px solid rgba(110,70,190,.14)}
+.fl-cal .b-sprint{background:rgba(217,72,15,.07);color:#D9480F;border:1px solid rgba(217,72,15,.18)}
+.fl-cal .b-new{background:rgba(180,134,11,.07);color:#B8860B;border:1px solid rgba(180,134,11,.18)}
+.fl-cal .b-live{background:#E8002D;color:#fff;animation:fl-bp 1.5s ease-in-out infinite}
+.fl-cal .b-done{background:#F4F4F4;color:#C8C8C8;border:1px solid #EBEBEB}
+.fl-cal .b-cancelled{background:rgba(220,50,50,.07);color:#c0392b;border:1px solid rgba(220,50,50,.15)}
+.fl-cal .cbody{padding:10px 15px 13px}
+.fl-cal .cdate{font-size:11px;color:#999;margin-bottom:7px;display:flex;align-items:center;gap:5px}
+.fl-cal .ccircuit{font-size:12px;color:#555;margin-bottom:7px;display:flex;align-items:flex-start;gap:5px}
+.fl-cal .cnote{font-size:11px;color:#777;line-height:1.5;font-style:italic;border-top:1px solid #F0F0F0;padding-top:7px;margin-top:7px}
+.fl-cal .clap{font-size:10px;color:#AAAAAA;border-top:1px solid #F0F0F0;padding-top:7px;margin-top:7px;display:flex;gap:5px;font-family:'Quantico','Chakra Petch',monospace}
+.fl-cal .cta{background:linear-gradient(135deg,#1a0608 0%,#280a0d 100%);border:1px solid rgba(232,0,45,.25);border-radius:14px;padding:28px 24px;margin-top:44px;display:flex;align-items:center;flex-wrap:wrap;gap:18px}
+.fl-cal .cta h3{font-family:'Quantico','Chakra Petch',sans-serif;font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px;color:#fff}
+.fl-cal .cta p{font-size:12px;color:#999;line-height:1.6}
+.fl-cal .cta-btn{display:inline-block;background:#E8002D;color:#fff;padding:11px 22px;border-radius:8px;font-family:'Quantico','Chakra Petch',sans-serif;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;transition:background .2s;text-decoration:none;flex-shrink:0}
+.fl-cal .cta-btn:hover{background:#c0001f;color:#fff}
+.fl-cal .ttip{background:#F8F8F8;border:1px solid #EBEBEB;border-radius:12px;padding:18px 20px;margin-top:16px;display:flex;align-items:flex-start;gap:12px}
+.fl-cal .ttip-icon{font-size:22px;flex-shrink:0}
+.fl-cal .ttip-text{font-size:12px;color:#666;line-height:1.6}
+.fl-cal .ttip-text strong{color:#111}
+.fl-cal .ttip-text a{color:#3C64DC}
+@keyframes fl-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+@keyframes fl-glow{0%,100%{box-shadow:0 0 4px rgba(232,0,45,.5)}50%{box-shadow:0 0 10px rgba(232,0,45,.8)}}
+@keyframes fl-ring{0%{opacity:.5}100%{opacity:0;transform:scale(1.025)}}
+@keyframes fl-bp{0%,100%{opacity:1}50%{opacity:.65}}
+@media(max-width:480px){.fl-cal{padding:24px 14px 56px}.fl-cal .stats{gap:7px}.fl-cal .stat{padding:9px 12px;min-width:100px}.fl-cal .stat-num{font-size:22px}.fl-cal .grid{grid-template-columns:1fr}.fl-cal .dot{width:18px;height:9px}.fl-cal .cta{padding:20px 16px}}
+/* ===== Dark theme ===== */
+html,body{background:#0A0A0B;margin:0}
+.fl-cal{color:#F2F2F3;background:#0A0A0B;position:relative}
+.fl-cal .hero{position:relative;padding:28px 22px 24px;border-radius:18px;border:1px solid #26262B;background:radial-gradient(120% 90% at 100% 0%,rgba(255,40,70,.22) 0%,rgba(255,40,70,0) 55%),linear-gradient(180deg,#141417 0%,#0E0E10 100%);overflow:hidden}
+.fl-cal .hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#FF2D4B 0%,#FF2D4B 60%,transparent 100%)}
+.fl-cal .eyebrow{background:rgba(255,45,75,.12);border-color:rgba(255,45,75,.4);color:#FF5A72}
+.fl-cal .eyebrow-dot{background:#FF2D4B}
+.fl-cal h1.cal-title{color:#FFFFFF}
+.fl-cal h1.cal-title em{color:#FF2D4B}
+.fl-cal .cal-sub{color:#C4C4CC}
+.fl-cal .stat{background:#18181C;border-color:#2C2C33}
+.fl-cal .stat-lbl{color:#A9A9B3}
+.fl-cal .stat-num{text-shadow:0 0 18px currentColor}
+.fl-cal .progress-title,.fl-cal .progress-count{color:#A9A9B3}
+.fl-cal .dot-done{background:#5A5A63}
+.fl-cal .dot-live{background:#FF2D4B}
+.fl-cal .dot-next{background:rgba(255,45,75,.45)}
+.fl-cal .dot-future{background:#1E1E23;border-color:#34343C}
+.fl-cal .wnew{background:#141417;border-color:rgba(255,45,75,.35)}
+.fl-cal .wnew-title{color:#FF5A72}
+.fl-cal .wnew li{color:#C9C9D1}
+.fl-cal .wnew li strong{color:#FFFFFF}
+.fl-cal .wnew li::before{color:#FF2D4B}
+.fl-cal .fbtn{background:#16161A;border-color:#2E2E35;color:#BDBDC6}
+.fl-cal .fbtn:hover{color:#FFFFFF;border-color:#55555F}
+.fl-cal .fbtn.on{background:#FF2D4B;border-color:#FF2D4B;color:#FFFFFF}
+.fl-cal .card{background:#141417;border-color:#26262C}
+.fl-cal .card:hover{border-color:#4A4A55;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.fl-cal .card-done{opacity:1;background:#101012}
+.fl-cal .card-done:hover{opacity:1}
+.fl-cal .card-done .cname{color:#8C8C96}
+.fl-cal .card-done .cround{color:#3A3A42}
+.fl-cal .card-live{background:linear-gradient(180deg,rgba(255,45,75,.10) 0%,#141417 45%);border-color:#FF2D4B !important;box-shadow:0 0 0 1px rgba(255,45,75,.25),0 0 28px rgba(255,45,75,.18) !important}
+.fl-cal .card-live::before{border-color:#FF2D4B}
+.fl-cal .cround{color:#3A3A42}
+.fl-cal .card-live .cround{color:#FF2D4B}
+.fl-cal .cname{color:#FFFFFF}
+.fl-cal .cvenue{color:#A9A9B3}
+.fl-cal .cdate{color:#C4C4CC}
+.fl-cal .ccircuit{color:#DADAE0}
+.fl-cal .cnote{color:#B4B4BE;border-top-color:#25252B}
+.fl-cal .clap{color:#8E8E99;border-top-color:#25252B}
+.fl-cal .b-visa{background:rgba(52,211,153,.12);color:#4ADE9F;border-color:rgba(52,211,153,.35)}
+.fl-cal .b-novisa{background:#1C1C21;color:#9A9AA5;border-color:#2E2E35}
+.fl-cal .b-tour{background:rgba(96,140,255,.12);color:#8AAEFF;border-color:rgba(96,140,255,.35)}
+.fl-cal .b-night{background:rgba(167,139,250,.12);color:#B9A4FF;border-color:rgba(167,139,250,.35)}
+.fl-cal .b-new{background:rgba(250,204,21,.12);color:#FACC15;border-color:rgba(250,204,21,.35)}
+.fl-cal .b-sprint{background:rgba(251,146,60,.12);color:#FDA15A;border-color:rgba(251,146,60,.38)}
+.fl-cal .b-live{background:#FF2D4B;color:#FFFFFF}
+.fl-cal .b-done{background:#1C1C21;color:#8C8C96;border-color:#2E2E35}
+.fl-cal .cta{background:linear-gradient(135deg,#2A0A10 0%,#160609 100%);border-color:rgba(255,45,75,.45)}
+.fl-cal .cta p{color:#C4C4CC}
+.fl-cal .cta-btn{background:#FF2D4B}
+.fl-cal .cta-btn:hover{background:#E0143A}
+.fl-cal .ttip{background:#141417;border-color:#26262C}
+.fl-cal .ttip-text{color:#B4B4BE}
+.fl-cal .ttip-text strong{color:#FFFFFF}
+.fl-cal .ttip-text a{color:#8AAEFF}
+.fl-cal .stat:nth-child(1) .stat-num{color:#FF3B5C !important}
+.fl-cal .stat:nth-child(2) .stat-num{color:#4ADE9F !important}
+.fl-cal .stat:nth-child(3) .stat-num{color:#FDA15A !important}
+.fl-cal .stat:nth-child(4) .stat-num{color:#B9A4FF !important}
+.fl-cal .cround{color:#4A4A55}
+@media(max-width:480px){.fl-cal .hero{padding:22px 16px 20px}}
+
+/* ===== Season countdown ===== */
+.fl-cal .cd{margin:18px 0 0;padding:20px 20px 18px;border-radius:16px;border:1px solid #2A2A30;background:linear-gradient(180deg,#121215 0%,#0D0D0F 100%);position:relative;overflow:hidden}
+.fl-cal .cd::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:#FF2D4B}
+.fl-cal .cd-hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-bottom:14px}
+.fl-cal .cd-label{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#FF5A72;display:flex;align-items:center;gap:8px}
+.fl-cal .cd-label .eyebrow-dot{background:#FF2D4B}
+.fl-cal .cd-race{font-size:13px;color:#C4C4CC}
+.fl-cal .cd-race b{color:#FFFFFF;font-weight:700}
+.fl-cal .cd-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fl-cal .cd-box{background:#18181C;border:1px solid #2C2C33;border-radius:12px;padding:14px 6px 10px;text-align:center}
+.fl-cal .cd-num{font-family:'Quantico','Chakra Petch',monospace;font-size:clamp(30px,8vw,52px);font-weight:700;line-height:1;color:#FFFFFF;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.fl-cal .cd-box:first-child .cd-num{color:#FF3B5C;text-shadow:0 0 22px rgba(255,45,75,.45)}
+.fl-cal .cd-unit{font-size:11px;color:#A9A9B3;margin-top:6px;letter-spacing:.06em}
+.fl-cal .cd-foot{font-size:12px;color:#A9A9B3;margin-top:12px}
+.fl-cal .cd-foot b{color:#FDA15A;font-weight:700}
+@media(max-width:480px){.fl-cal .cd{padding:16px 14px 14px}.fl-cal .cd-grid{gap:7px}.fl-cal .cd-box{padding:12px 4px 9px}}
+</style>
+
+<div class="fl-cal">
+
+  <div class="hero" style="margin-bottom:36px">
+    <div class="eyebrow"><div class="eyebrow-dot"></div>F1 Season 2027</div>
+    <h1 class="cal-title">ตารางแข่ง<br><em>F1 2027</em><br>สนามไหนไปง่ายบ้าง?</h1>
+    <p class="cal-sub">24 สนามรอบโลก เปิดฤดูกาลที่ Bahrain 14 มี.ค. ปิดที่ Abu Dhabi 12 ธ.ค. — เราเอาข้อมูล Visa, ทัวร์, และไฮไลต์ของแต่ละสนามมารวมไว้ให้แล้ว</p>
+    <div class="stats">
+      <div class="stat"><div class="stat-num" style="color:#E8002D">24</div><div class="stat-lbl">สนามแข่ง<br>ทั้งหมด</div></div>
+      <div class="stat"><div class="stat-num" style="color:#1A9E64">3</div><div class="stat-lbl">ไม่ต้อง<br>ขอวีซ่า</div></div>
+      <div class="stat"><div class="stat-num" style="color:#D9480F">10</div><div class="stat-lbl">Sprint<br>Weekend</div></div>
+      <div class="stat"><div class="stat-num" style="color:#6E46BE">6</div><div class="stat-lbl">Night<br>Race</div></div>
+    </div>
+  </div>
+
+  <div class="cd" id="fl-countdown" aria-live="off">
+    <div class="cd-hd">
+      <div class="cd-label"><div class="eyebrow-dot"></div>Countdown · เริ่มฤดูกาล 2027</div>
+      <div class="cd-race">🇧🇭 <b>Bahrain GP</b> · ไฟเขียว 14 มี.ค. 22:00 น. (เวลาไทย)</div>
+    </div>
+    <div class="cd-grid">
+      <div class="cd-box"><div class="cd-num" id="cd-d">--</div><div class="cd-unit">วัน</div></div>
+      <div class="cd-box"><div class="cd-num" id="cd-h">--</div><div class="cd-unit">ชั่วโมง</div></div>
+      <div class="cd-box"><div class="cd-num" id="cd-m">--</div><div class="cd-unit">นาที</div></div>
+      <div class="cd-box"><div class="cd-num" id="cd-s">--</div><div class="cd-unit">วินาที</div></div>
+    </div>
+    <div class="cd-foot">⚡ ก่อนหน้านั้นมี <b>Sprint</b> วันเสาร์ 13 มี.ค. 19:00 น. (เวลาไทย)</div>
+  </div>
+
+
+  <div class="progress">
+    <div class="progress-hd">
+      <span class="progress-title">ความคืบหน้าซีซั่น</span>
+      <span class="progress-count" id="fl-progress-count">กำลังคำนวณ...</span>
+    </div>
+    <div class="dots" id="fl-dots"></div>
+  </div>
+
+  <div class="wnew">
+    <div class="wnew-title">🏎 What's new in 2027?</div>
+    <ul>
+      <li><strong>24 สนามใน 22 ประเทศ</strong> เปิดฤดูกาลที่ Bahrain (12–14 มี.ค.) และปิดที่ Abu Dhabi (10–12 ธ.ค.)</li>
+      <li><strong>Sprint 10 สนาม</strong> มากที่สุดเท่าที่เคยมี — Bahrain, Australia, Japan, Monaco และ Abu Dhabi จัด Sprint เป็นครั้งแรก</li>
+      <li><strong>Portugal 🇵🇹 และ Türkiye 🇹🇷 กลับมา</strong> ที่ Portimão (มิ.ย.) และ Istanbul Park (ต.ค. รอ FIA รับรองสนาม)</li>
+      <li><strong>Zandvoort และ Barcelona หลุดจากปฏิทิน</strong> ปีนี้สเปนเหลือสนามเดียวคือ Madrid</li>
+    </ul>
+  </div>
+
+  <div class="filter" id="fl-filter">
+    <button class="fbtn on" data-f="upcoming">⏭ ที่เหลือ</button>
+    <button class="fbtn" data-f="visa">✅ ไม่ต้องวีซ่า</button>
+    <button class="fbtn" data-f="sprint">⚡ Sprint</button>
+    <button class="fbtn" data-f="night">🌙 Night Race</button>
+    <button class="fbtn" data-f="new">⭐ สนามที่กลับมา</button>
+    <button class="fbtn" data-f="all">🏁 ทั้งหมด</button>
+  </div>
+
+  <div class="grid" id="fl-grid">
+
+    <div class="card" data-visa="0" data-night="1" data-new="0" data-sprint="1" data-start="2027-03-12" data-end="2027-03-14">
+      <div class="ctop"><div class="cround">R1</div><div class="cflag">🇧🇭</div><div class="chead"><div class="cname">Bahrain Grand Prix</div><div class="cvenue">Sakhir</div></div></div>
+      <div class="cbadges"><span class="badge b-novisa">ต้องขอ Visa</span><span class="badge b-sprint">⚡ Sprint</span><span class="badge b-night">🌙 Night Race</span></div>
+      <div class="cbody"><div class="cdate">📅 12–14 มีนาคม</div><div class="ccircuit">🏁 Bahrain International Circuit</div><div class="cnote">เปิดฤดูกาล 2027 แบบ Night Race กลางทะเลทราย และเป็นครั้งแรกที่ Bahrain จัด Sprint</div><div class="clap">⏱ Pedro de la Rosa – 1:31.447 (2005)</div></div>
+    </div>
+
+    <div class="card" data-visa="0" data-night="1" data-new="0" data-sprint="0" data-start="2027-03-19" data-end="2027-03-21">
+      <div class="ctop"><div class="cround">R2</div><div class="cflag">🇸🇦</div><div class="chead"><div class="cname">Saudi Arabian Grand Prix</div><div class="cvenue">Jeddah</div></div></div>
+      <div class="cbadges"><span class="badge b-novisa">ต้องขอ Visa</span><span class="badge b-night">🌙 Night Race</span></div>
+      <div class="cbody"><div class="cdate">📅 19–21 มีนาคม</div><div class="ccircuit">🏁 Jeddah Corniche Circuit</div><div class="cnote">Street Circuit เร็วที่สุดในปฏิทิน ริมทะเลแดง แข่งกลางคืนใต้แสงไฟ</div><div class="clap">⏱ Lewis Hamilton – 1:30.734 (2021)</div></div>
+    </div>
+
+    <div class="card" data-visa="0" data-night="0" data-new="0" data-sprint="1" data-start="2027-04-02" data-end="2027-04-04">
+      <div class="ctop"><div class="cround">R3</div><div class="cflag">🇦🇺</div><div class="chead"><div class="cname">Australian Grand Prix</div><div class="cvenue">Melbourne</div></div></div>
+      <div class="cbadges"><span class="badge b-novisa">ต้องขอ Visa</span><span class="badge b-sprint">⚡ Sprint</span><span class="badge b-tour">✈️ มีทัวร์</span></div>
+      <div class="cbody"><div class="cdate">📅 2–4 เมษายน</div><div class="ccircuit">🏁 Albert Park Circuit</div><div class="cnote">สนามถาวรกลางสวนสาธารณะ Albert Park บรรยากาศเมืองเมลเบิร์นรายรอบ ปีนี้มี Sprint ครั้งแรก</div><div class="clap">⏱ Charles Leclerc (Ferrari) – 1:20.260 (2022)</div></div>
+    </div>
+
+    <div class="card" data-visa="1" data-night="0" data-new="0" data-sprint="1" data-start="2027-04-09" data-end="2027-04-11">
+      <div class="ctop"><div class="cround">R4</div><div class="cflag">🇯🇵</div><div class="chead"><div class="cname">Japanese Grand Prix</div><div class="cvenue">Suzuka</div></div></div>
+      <div class="cbadges"><span class="badge b-visa">✅ Free Visa</span><span class="badge b-sprint">⚡ Sprint</span><span class="badge b-tour">✈️ มีทัวร์</span></div>
+      <div class="cbody"><div class="cdate">📅 9–11 เมษายน</div><div class="ccircuit">🏁 Suzuka International Racing Course</div><div class="cnote">Free Visa สำหรับคนไทย บินตรงจากไทยได้ มีทัวร์จัดไปชม ปีนี้มี Sprint ครั้งแรก</div><div class="clap">⏱ Lewis Hamilton – 1:30.983 (2019)</div></div>
+    </div>
+
+    <div class="card" data-visa="1" data-night="0" data-new="0" data-sprint="0" data-start="2027-04-16" data-end="2027-04-18">
+      <div class="ctop"><div class="cround">R5</div><div class="cflag">🇨🇳</div><div class="chead"><div class="cname">Chinese Grand Prix</div><div class="cvenue">Shanghai</div></div></div>
+      <div class="cbadges"><span class="badge b-visa">✅ Free Visa</span><span class="badge b-tour">✈️ มีทัวร์</span></div>
+      <div class="cbody"><div class="cdate">📅 16–18 เมษายน</div><div class="ccircuit">🏁 Shanghai International Circuit</div><div class="cnote">ผู้ถือพาสปอร์ตไทยเข้าจีนได้ Free Visa มีทัวร์จัดพาไปด้วย</div><div class="clap">⏱ Michael Schumacher – 1:32.238 (2004)</div></div>
+    </div>
+
+    <div class="card" data-visa="0" data-night="0" data-new="0" data-sprint="0" data-start="2027-04-30" data-end="2027-05-02">
+      <div class="ctop"><div class="cround">R6</div><div class="cflag">🇺🇸</div><div class="chead"><div class="cname">Miami Grand Prix</div><div class="cvenue">Miami Gardens</div></div></div>
+      <div class="cbadges"><span class="badge b-novisa">ต้องขอ Visa</span></div>
+      <div class="cbody"><div class="cdate">📅 30 เม.ย. – 2 พ.ค.</div><div class="ccircuit">🏁 Miami International Autodrome</div><div class="cnote">สนามกึ่งถาวรรอบสนามฟุตบอล Hard Rock Stadium ฟีลอเมริกันเต็มๆ</div><div class="clap">⏱ Max Verstappen – 1:29.708 (2023)</div></div>
+    </div>
+
+    <div class="card" data-visa="0" data-night="0" data-new="0" data-sprint="1" data-start="2027-05-21" data-end="2027-05-23">
+      <div class="ctop"><div class="cround">R7</div><div class="cflag">🇨🇦</div><div class="chead"><div class="cname">Grand Prix du Canada</div><div class="cvenue">Montréal</div></div></div>
+      <div class="cbadges"><span class="badge b-novisa">ต้องขอ Visa</span><span class="badge b-sprint">⚡ Sprint</span></div>
+      <div class="cbody"><div class="cdate">📅 21–23 พฤษภาคม</div><div class="ccircuit">🏁 Circuit Gilles Villeneuve</div><div class="cnote">สนามกึ่งถาวรบนเกาะกลางแม่น้ำ St. Lawrence บรรยากาศแคนาดาแท้ๆ</div><div class="clap">⏱ Valtteri Bottas – 1:13.078 (2019)</div></div>
+    </div>
+
+    <div class="card" data-visa="0" data-night="0" data-new="0" data-sprint="1" data-start="2027-06-04" data-end="2027-06-06">
+      <div class="ctop"><div class="cround">R8</div><div class="cflag">🇲🇨</div><div class="chead"><div class="cname">Grand Prix de Monaco</div><div class="cvenue">Monte Carlo</div></div></div>
+      <div class="cbadges"><span class="badge b-novisa">ต้องขอ Visa</span><span class="badge b-sprint">⚡ Sprint</span></div>
+      <div class="cbody"><div class="cdate">📅 4–6 มิถุนายน</div><div class="ccircuit">🏁 Circuit de Monaco</div><div class="cnote">Street Circuit ของแท้ ทุกอย่างแพงมาก และปีนี้ Monaco มี Sprint เป็นครั้งแรกในประวัติศาสตร์</div><div class="clap">⏱ Lewis Hamilton – 1:12.909 (2021)</div></div>
+    </div>
+
+    <div class="card" data-visa="0" data-night="0" data-new="1" data-sprint="0" data-start="2027-06-18" data-end="2027-06-20">
+      <div class="ctop"><div class="cround">R9</div><div class="cflag">🇵🇹</div><div class="chead"><div class="cname">Portuguese Grand Prix</div><div class="cvenue">Portimão</div></div></div>
+      <div class="cbadges"><span class="badge b-new">⭐ กลับมาปี 2027</span><span class="badge b-novisa">ต้องขอ Visa</span></div>
+      <div class="cbody"><div class="cdate">📅 18–20 มิถุนายน</div><div class="ccircuit">🏁 Autódromo Internacional do Algarve</div><div class="cnote">กลับมาในปฏิทินอีกครั้ง สนามขึ้นลงเนินแบบรถไฟเหาะ ใกล้ชายหาดแคว้น Algarve</div><div class="clap">⏱ Lewis Hamilton – 1:18.750 (2020)</div></div>
+    </div>
+
+    <div class="card" data-visa="0" data-night="0" data-new="0" data-sprint="1" data-start="2027-07-02" data-end="2027-07-04">
+      <div class="ctop"><div class="cround">R10</div><div class="cflag">🇬🇧</div><div class="chead"><div class="cname">British Grand Prix</div><div class="cvenue">Silverstone</div></div></div>
+      <div class="cbadges"><span class="badge b-novisa">ต้องขอ Visa</span><span class="badge b-sprint">⚡ Sprint</span></div>
+      <div class="cbody"><div class="cdate">📅 2–4 กรกฎาคม</div><div class="ccircuit">🏁 Silverstone Circuit</div><div class="cnote">สนามเก่าแก่ที่สุดในปฏิทิน F1 แวดล้อมด้วยทุ่งนาและชนบทอังกฤษแท้ๆ</div><div class="clap">⏱ Max Verstappen – 1:27.097 (2020)</div></div>
+    </div>
+
+    <div class="card" data-visa="0" data-night="0" data-new="0" data-sprint="0" data-start="2027-07-09" data-end="2027-07-11">
+      <div class="ctop"><div class="cround">R11</div><div class="cflag">🇦🇹</div><div class="chead"><div class="cname">Austrian Grand Prix</div><div class="cvenue">Spielberg</div></div></div>
+      <div class="cbadges"><span class="badge b-novisa">ต้องขอ Visa</span></div>
+      <div class="cbody"><div class="cdate">📅 9–11 กรกฎาคม</div><div class="ccircuit">🏁 Red Bull Ring</div><div class="cnote">กลางเทือกเขา Alps ทางตอนใต้ออสเตรีย เบรกหนัก ทางตรงยาว แซงง่าย</div><div class="clap">⏱ Carlos Sainz – 1:05.619 (2020)</div></div>
+    </div>
+
+    <div class="card" data-visa="0" data-night="0" data-new="0" data-sprint="0" data-start="2027-07-23" data-end="2027-07-25">
+      <div class="ctop"><div class="cround">R12</div><div class="cflag">🇧🇪</div><div class="chead"><div class="cname">Belgian Grand Prix</div><div class="cvenue">Spa-Francorchamps</div></div></div>
+      <div class="cbadges"><span class="badge b-novisa">ต้องขอ Visa</span></div>
+      <div class="cbody"><div class="cdate">📅 23–25 กรกฎาคม</div><div class="ccircuit">🏁 Circuit de Spa-Francorchamps</div><div class="cnote">สนามในป่า Ardennes วิวสวยมาก โค้ง Eau Rouge ที่ท้าทายที่สุดในโลก</div><div class="clap">⏱ Sergio Pérez – 1:44.701 (2024)</div></div>
+    </div>
+
+    <div class="card" data-visa="0" data-night="0" data-new="0" data-sprint="0" data-start="2027-07-30" data-end="2027-08-01">
+      <div class="ctop"><div class="cround">R13</div><div class="cflag">🇭🇺</div><div class="chead"><div class="cname">Hungarian Grand Prix</div><div class="cvenue">Budapest</div></div></div>
+      <div class="cbadges"><span class="badge b-novisa">ต้องขอ Visa</span></div>
+      <div class="cbody"><div class="cdate">📅 30 ก.ค. – 1 ส.ค.</div><div class="ccircuit">🏁 Hungaroring</div><div class="cnote">กลางทุ่งนาและเนินรอบ Budapest เหนื่อยสำหรับนักขับ สนุกสำหรับคนดู</div><div class="clap">⏱ Lewis Hamilton – 1:16.627 (2020)</div></div>
+    </div>
+
+    <div class="card" data-visa="0" data-night="0" data-new="0" data-sprint="1" data-start="2027-09-03" data-end="2027-09-05">
+      <div class="ctop"><div class="cround">R14</div><div class="cflag">🇮🇹</div><div class="chead"><div class="cname">Gran Premio d'Italia</div><div class="cvenue">Monza</div></div></div>
+      <div class="cbadges"><span class="badge b-novisa">ต้องขอ Visa</span><span class="badge b-sprint">⚡ Sprint</span></div>
+      <div class="cbody"><div class="cdate">📅 3–5 กันยายน</div><div class="ccircuit">🏁 Autodromo Nazionale Monza</div><div class="cnote">Temple of Speed กลางป่า Monza Park แฟน Ferrari เชียร์ล้นสนามทุกปี</div><div class="clap">⏱ Rubens Barrichello – 1:21.046 (2004)</div></div>
+    </div>
+
+    <div class="card" data-visa="0" data-night="0" data-new="0" data-sprint="0" data-start="2027-09-10" data-end="2027-09-12">
+      <div class="ctop"><div class="cround">R15</div><div class="cflag">🇪🇸</div><div class="chead"><div class="cname">Spanish Grand Prix</div><div class="cvenue">Madrid</div></div></div>
+      <div class="cbadges"><span class="badge b-novisa">ต้องขอ Visa</span></div>
+      <div class="cbody"><div class="cdate">📅 10–12 กันยายน</div><div class="ccircuit">🏁 Madrid Street Circuit</div><div class="cnote">Street Circuit กลางกรุง Madrid ปีนี้เป็นสนามเดียวของสเปน หลัง Barcelona หลุดจากปฏิทิน</div></div>
+    </div>
+
+    <div class="card" data-visa="0" data-night="0" data-new="0" data-sprint="0" data-start="2027-09-24" data-end="2027-09-26">
+      <div class="ctop"><div class="cround">R16</div><div class="cflag">🇦🇿</div><div class="chead"><div class="cname">Azerbaijan Grand Prix</div><div class="cvenue">Baku</div></div></div>
+      <div class="cbadges"><span class="badge b-novisa">ต้องขอ Visa</span></div>
+      <div class="cbody"><div class="cdate">📅 24–26 กันยายน</div><div class="ccircuit">🏁 Baku City Circuit</div><div class="cnote">Street Circuit ริมทะเล Caspian ผ่านเมืองเก่า ทางตรงยาวที่สุดในปฏิทิน</div><div class="clap">⏱ Charles Leclerc – 1:43.009 (2019)</div></div>
+    </div>
+
+    <div class="card" data-visa="0" data-night="0" data-new="1" data-sprint="0" data-start="2027-10-01" data-end="2027-10-03">
+      <div class="ctop"><div class="cround">R17</div><div class="cflag">🇹🇷</div><div class="chead"><div class="cname">Turkish Grand Prix</div><div class="cvenue">Istanbul</div></div></div>
+      <div class="cbadges"><span class="badge b-new">⭐ กลับมาปี 2027</span><span class="badge b-novisa">ต้องขอ Visa</span></div>
+      <div class="cbody"><div class="cdate">📅 1–3 ตุลาคม</div><div class="ccircuit">🏁 Istanbul Park</div><div class="cnote">กลับมาในปฏิทิน มีโค้ง 8 อันโด่งดัง (ยังต้องรอ FIA รับรองสนาม)</div><div class="clap">⏱ Juan Pablo Montoya – 1:24.770 (2005)</div></div>
+    </div>
+
+    <div class="card" data-visa="1" data-night="1" data-new="0" data-sprint="0" data-start="2027-10-08" data-end="2027-10-10">
+      <div class="ctop"><div class="cround">R18</div><div class="cflag">🇸🇬</div><div class="chead"><div class="cname">Singapore Grand Prix</div><div class="cvenue">Marina Bay</div></div></div>
+      <div class="cbadges"><span class="badge b-visa">✅ Free Visa</span><span class="badge b-night">🌙 Night Race</span><span class="badge b-tour">✈️ มีทัวร์</span></div>
+      <div class="cbody"><div class="cdate">📅 8–10 ตุลาคม</div><div class="ccircuit">🏁 Marina Bay Street Circuit</div><div class="cnote">Night Race รอบอ่าว Marina Bay แสงไฟตระการตา อากาศร้อนชื้น ใกล้ไทยที่สุด</div><div class="clap">⏱ Daniel Ricciardo – 1:34.486 (2024)</div></div>
+    </div>
+
+    <div class="card" data-visa="0" data-night="0" data-new="0" data-sprint="0" data-start="2027-10-22" data-end="2027-10-24">
+      <div class="ctop"><div class="cround">R19</div><div class="cflag">🇺🇸</div><div class="chead"><div class="cname">United States Grand Prix</div><div class="cvenue">Austin, Texas</div></div></div>
+      <div class="cbadges"><span class="badge b-novisa">ต้องขอ Visa</span></div>
+      <div class="cbody"><div class="cdate">📅 22–24 ตุลาคม</div><div class="ccircuit">🏁 Circuit of the Americas (COTA)</div><div class="cnote">กลางเนินเท็กซัส มี Stadium Section ให้ชมได้รอบสนาม</div><div class="clap">⏱ Charles Leclerc – 1:36.169 (2019)</div></div>
+    </div>
+
+    <div class="card" data-visa="0" data-night="0" data-new="0" data-sprint="0" data-start="2027-10-29" data-end="2027-10-31">
+      <div class="ctop"><div class="cround">R20</div><div class="cflag">🇲🇽</div><div class="chead"><div class="cname">Gran Premio de México</div><div class="cvenue">Mexico City</div></div></div>
+      <div class="cbadges"><span class="badge b-novisa">ต้องขอ Visa</span></div>
+      <div class="cbody"><div class="cdate">📅 29–31 ตุลาคม</div><div class="ccircuit">🏁 Autódromo Hermanos Rodríguez</div><div class="cnote">กลางเมือง Mexico City สนามอยู่สูงกว่าระดับน้ำทะเล ส่งผลต่อ Downforce</div><div class="clap">⏱ Valtteri Bottas – 1:17.774 (2021)</div></div>
+    </div>
+
+    <div class="card" data-visa="0" data-night="0" data-new="0" data-sprint="1" data-start="2027-11-05" data-end="2027-11-07">
+      <div class="ctop"><div class="cround">R21</div><div class="cflag">🇧🇷</div><div class="chead"><div class="cname">Grande Prêmio de São Paulo</div><div class="cvenue">São Paulo</div></div></div>
+      <div class="cbadges"><span class="badge b-novisa">ต้องขอ Visa</span><span class="badge b-sprint">⚡ Sprint</span><span class="badge b-tour">✈️ มีทัวร์</span></div>
+      <div class="cbody"><div class="cdate">📅 5–7 พฤศจิกายน</div><div class="ccircuit">🏁 Autódromo José Carlos Pace (Interlagos)</div><div class="cnote">ฝนตกบ่อย เต็มไปด้วยแฟนชาวบราซิล เชียร์สนุกที่สุดในซีซั่น</div><div class="clap">⏱ Valtteri Bottas – 1:10.540 (2018)</div></div>
+    </div>
+
+    <div class="card" data-visa="0" data-night="1" data-new="0" data-sprint="0" data-start="2027-11-18" data-end="2027-11-20">
+      <div class="ctop"><div class="cround">R22</div><div class="cflag">🇺🇸</div><div class="chead"><div class="cname">Las Vegas Grand Prix</div><div class="cvenue">Las Vegas</div></div></div>
+      <div class="cbadges"><span class="badge b-novisa">ต้องขอ Visa</span><span class="badge b-night">🌙 Night Race</span></div>
+      <div class="cbody"><div class="cdate">📅 18–20 พฤศจิกายน</div><div class="ccircuit">🏁 Las Vegas Strip Circuit</div><div class="cnote">Street Circuit กลาง Las Vegas Strip ผ่านโรงแรมและคาสิโน แข่งคืนวันเสาร์</div><div class="clap">⏱ Lando Norris – 1:34.876 (2024)</div></div>
+    </div>
+
+    <div class="card" data-visa="0" data-night="1" data-new="0" data-sprint="1" data-start="2027-12-03" data-end="2027-12-05">
+      <div class="ctop"><div class="cround">R23</div><div class="cflag">🇶🇦</div><div class="chead"><div class="cname">Qatar Grand Prix</div><div class="cvenue">Lusail</div></div></div>
+      <div class="cbadges"><span class="badge b-novisa">ต้องขอ Visa</span><span class="badge b-sprint">⚡ Sprint</span><span class="badge b-night">🌙 Night Race</span></div>
+      <div class="cbody"><div class="cdate">📅 3–5 ธันวาคม</div><div class="ccircuit">🏁 Lusail International Circuit</div><div class="cnote">Night Race ใกล้เมือง Lusail และทะเลทราย Qatar แสงสีจัดเต็ม</div><div class="clap">⏱ Max Verstappen – 1:24.319 (2023)</div></div>
+    </div>
+
+    <div class="card" data-visa="0" data-night="1" data-new="0" data-sprint="1" data-start="2027-12-10" data-end="2027-12-12">
+      <div class="ctop"><div class="cround">R24</div><div class="cflag">🇦🇪</div><div class="chead"><div class="cname">Abu Dhabi Grand Prix</div><div class="cvenue">Yas Island</div></div></div>
+      <div class="cbadges"><span class="badge b-novisa">ต้องขอ Visa</span><span class="badge b-sprint">⚡ Sprint</span><span class="badge b-night">🌙 Night Race</span></div>
+      <div class="cbody"><div class="cdate">📅 10–12 ธันวาคม</div><div class="ccircuit">🏁 Yas Marina Circuit</div><div class="cnote">ปิดซีซั่นแบบ Night Race ริม Marina + Yas Island และมี Sprint เป็นครั้งแรก</div><div class="clap">⏱ Max Verstappen – 1:26.103 (2021)</div></div>
+    </div>
+
+  </div>
+
+  <div class="cta">
+    <div><h3>🛍 ช้อปเสื้อทีม F1 ลิขสิทธิ์แท้</h3><p>ครบทุกทีม อัปเดต Collection ฤดูกาลใหม่สดๆ ร้อนๆ พร้อมส่งในไทย</p></div>
+    <a class="cta-btn" href="https://fastestlap.store">เลือกซื้อเลย →</a>
+  </div>
+
+  <div class="ttip">
+    <div class="ttip-icon">✈️</div>
+    <div class="ttip-text"><strong>ไม่อยากจัดทริปเอง?</strong> ลองดู Package ทัวร์จาก <a href="https://www.motorsport.travel/" target="_blank">Raceday Motorsport Travel</a> — จัดทริป F1 มาตั้งแต่ปี 2024 มีใบอนุญาตนำเที่ยวอย่างถูกต้อง กินอิ่มนอนหลับแน่นอน 🏆</div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  // ===== 1) คำนวณสถานะสนามแข่งจากวันที่จริง (ไม่ใช่ hardcode อีกต่อไป) =====
+  var today = new Date();
+  today.setHours(0,0,0,0);
+
+  function parseDate(s){
+    var p = s.split('-');
+    return new Date(parseInt(p[0],10), parseInt(p[1],10)-1, parseInt(p[2],10));
+  }
+
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#fl-grid .card'));
+
+  var statuses = cards.map(function(card){
+    if(card.dataset.status === 'cancelled') return 'cancelled';
+    var start = parseDate(card.dataset.start), end = parseDate(card.dataset.end);
+    if(today > end) return 'done';
+    if(today >= start && today <= end) return 'live';
+    return 'upcoming';
+  });
+
+  // หาสนามที่กำลังแข่งอยู่จริง (liveIdx) หรือถ้าไม่มี ให้ใช้สนามถัดไปที่ใกล้ที่สุด (nextIdx) เป็นตัวไฮไลต์
+  var liveIdx = -1, nextIdx = -1;
+  statuses.forEach(function(s, i){
+    if(s === 'live' && liveIdx === -1) liveIdx = i;
+    if(s === 'upcoming' && nextIdx === -1) nextIdx = i;
+  });
+  var highlightIdx = liveIdx !== -1 ? liveIdx : nextIdx;
+  var afterHighlightIdx = -1;
+  if(highlightIdx !== -1){
+    for(var i = highlightIdx + 1; i < statuses.length; i++){
+      if(statuses[i] === 'upcoming'){ afterHighlightIdx = i; break; }
+    }
+  }
+
+  // ===== 2) อัปเดตหน้าตาการ์ดแต่ละใบตามสถานะที่คำนวณได้ =====
+  cards.forEach(function(card, i){
+    if(statuses[i] === 'cancelled') return; // สนามยกเลิก ไม่ต้องแตะ
+
+    card.classList.remove('card-done','card-live');
+    var badgeWrap = card.querySelector('.cbadges');
+    var oldBadge = badgeWrap.querySelector('.b-done, .b-live');
+    if(oldBadge) oldBadge.remove();
+
+    if(statuses[i] === 'done'){
+      card.dataset.status = 'done';
+      card.classList.add('card-done');
+      var b = document.createElement('span');
+      b.className = 'badge b-done';
+      b.textContent = '✓ เสร็จแล้ว';
+      badgeWrap.insertBefore(b, badgeWrap.firstChild);
+    } else if(i === highlightIdx){
+      card.dataset.status = 'live';
+      card.classList.add('card-live');
+      var b2 = document.createElement('span');
+      b2.className = 'badge b-live';
+      b2.textContent = (liveIdx !== -1) ? '🔴 LIVE NOW' : '🔴 NEXT RACE';
+      badgeWrap.insertBefore(b2, badgeWrap.firstChild);
+    } else {
+      card.dataset.status = 'upcoming';
+    }
+  });
+
+  // ===== 3) สร้างจุด progress ด้านบนจากข้อมูลเดียวกัน (ไม่ต้องแก้ 2 ที่อีกต่อไป) =====
+  var dotsWrap = document.getElementById('fl-dots');
+  cards.forEach(function(card, i){
+    var dot = document.createElement('div');
+    dot.className = 'dot';
+    var round = card.querySelector('.cround').textContent.trim();
+    var name = card.querySelector('.cname').textContent.trim();
+
+    if(statuses[i] === 'cancelled'){
+      dot.classList.add('dot-cancelled');
+      dot.title = name + ' ❌ ยกเลิก';
+    } else if(statuses[i] === 'done'){
+      dot.classList.add('dot-done');
+      dot.title = round + ': ' + name + ' ✓';
+    } else if(i === highlightIdx){
+      dot.classList.add('dot-live');
+      dot.title = round + ': ' + name + (liveIdx !== -1 ? ' 🔴 LIVE' : ' 🔴 NEXT');
+    } else if(i === afterHighlightIdx){
+      dot.classList.add('dot-next');
+      dot.title = round + ': ' + name;
+    } else {
+      dot.classList.add('dot-future');
+      dot.title = round + ': ' + name;
+    }
+    dotsWrap.appendChild(dot);
+  });
+
+  // ===== 4) อัปเดตตัวนับสรุปด้านบน =====
+  var doneCount = statuses.filter(function(s){ return s === 'done' || s === 'live'; }).length;
+  var cancelledCount = statuses.filter(function(s){ return s === 'cancelled'; }).length;
+  var totalCount = statuses.length - cancelledCount;
+  var countEl = document.getElementById('fl-progress-count');
+  if(countEl) countEl.textContent = 'แข่งแล้ว ' + doneCount + ' / ' + totalCount + ' รายการ' + (cancelledCount ? ' (ยกเลิก ' + cancelledCount + ')' : '');
+
+  // ===== 5) ตัวกรอง (filter) เหมือนเดิม =====
+  var fb = document.getElementById('fl-filter');
+  var grid = document.getElementById('fl-grid');
+  function apply(f){
+    grid.querySelectorAll('.card').forEach(function(c){
+      var show = true;
+      if(f === 'visa')     show = c.dataset.visa === '1' && c.dataset.status !== 'cancelled';
+      if(f === 'night')    show = c.dataset.night === '1' && c.dataset.status !== 'cancelled';
+      if(f === 'new')      show = c.dataset.new === '1';
+      if(f === 'sprint')   show = c.dataset.sprint === '1';
+      if(f === 'upcoming') show = c.dataset.status === 'upcoming' || c.dataset.status === 'live';
+      if(f === 'all')      show = true;
+      c.classList.toggle('hidden', !show);
+    });
+  }
+  apply('upcoming');
+  if(fb){
+    fb.addEventListener('click', function(e){
+      var btn = e.target.closest('.fbtn');
+      if(!btn) return;
+      fb.querySelectorAll('.fbtn').forEach(function(b){ b.classList.remove('on'); });
+      btn.classList.add('on');
+      apply(btn.dataset.f);
+    });
+  }
+
+  // ===== 6) แจ้งความสูงกลับไปยังหน้าแม่ (สำหรับ iframe) =====
+  function flSendHeight(){
+    window.parent.postMessage(
+      { type: 'fl-resize', height: document.documentElement.scrollHeight },
+      '*'
+    );
+  }
+  window.addEventListener('load', flSendHeight);
+  if(window.ResizeObserver){
+    new ResizeObserver(flSendHeight).observe(document.documentElement);
+  }
+})();
+</script>
+
+<script>
+(function(){
+  /* เวลาเริ่มแข่ง Bahrain GP: 14 มี.ค. 2027 18:00 เวลาบาห์เรน = 15:00 UTC = 22:00 เวลาไทย */
+  var TARGET = Date.UTC(2027, 2, 14, 15, 0, 0);
+  var box = document.getElementById('fl-countdown');
+  if(!box) return;
+  var el = { d:document.getElementById('cd-d'), h:document.getElementById('cd-h'), m:document.getElementById('cd-m'), s:document.getElementById('cd-s') };
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  var timer;
+  function tick(){
+    var diff = TARGET - Date.now();
+    if(diff <= 0){ box.style.display = 'none'; clearInterval(timer); return; }
+    var t = Math.floor(diff / 1000);
+    el.d.textContent = Math.floor(t / 86400);
+    el.h.textContent = pad(Math.floor(t % 86400 / 3600));
+    el.m.textContent = pad(Math.floor(t % 3600 / 60));
+    el.s.textContent = pad(t % 60);
+  }
+  tick();
+  timer = setInterval(tick, 1000);
+})();
+</script>
