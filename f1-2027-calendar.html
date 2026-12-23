@@ -88,7 +88,8 @@
 @media(max-width:480px){.fl-cal{padding:24px 14px 56px}.fl-cal .stats{gap:7px}.fl-cal .stat{padding:9px 12px;min-width:100px}.fl-cal .stat-num{font-size:22px}.fl-cal .grid{grid-template-columns:1fr}.fl-cal .dot{width:18px;height:9px}.fl-cal .cta{padding:20px 16px}}
 /* ===== Dark theme ===== */
 html,body{background:#0A0A0B;margin:0}
-.fl-cal{color:#F2F2F3;background:#0A0A0B;position:relative}
+.fl-cal{color:#F2F2F3;background:#0A0A0B;position:relative;max-width:1440px}
+@media(min-width:1200px){.fl-cal{padding-left:32px;padding-right:32px}}
 .fl-cal .hero{position:relative;padding:28px 22px 24px;border-radius:18px;border:1px solid #26262B;background:radial-gradient(120% 90% at 100% 0%,rgba(255,40,70,.22) 0%,rgba(255,40,70,0) 55%),linear-gradient(180deg,#141417 0%,#0E0E10 100%);overflow:hidden}
 .fl-cal .hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#FF2D4B 0%,#FF2D4B 60%,transparent 100%)}
 .fl-cal .eyebrow{background:rgba(255,45,75,.12);border-color:rgba(255,45,75,.4);color:#FF5A72}
@@ -509,15 +510,21 @@ html,body{background:#0A0A0B;margin:0}
   }
 
   // ===== 6) แจ้งความสูงกลับไปยังหน้าแม่ (สำหรับ iframe) =====
+  /* วัดความสูงจากเนื้อหาจริง (ไม่ใช้ documentElement.scrollHeight ที่ไม่มีวันต่ำกว่าความสูงของ iframe เอง) */
+  var flLastH = 0;
   function flSendHeight(){
-    window.parent.postMessage(
-      { type: 'fl-resize', height: document.documentElement.scrollHeight },
-      '*'
-    );
+    var root = document.querySelector('.fl-cal') || document.body;
+    var r = root.getBoundingClientRect();
+    var cs = getComputedStyle(root);
+    var h = Math.ceil(r.bottom + window.scrollY + parseFloat(cs.marginBottom || 0));
+    if (Math.abs(h - flLastH) < 2) return;
+    flLastH = h;
+    window.parent.postMessage({ type: 'fl-resize', height: h }, '*');
   }
   window.addEventListener('load', flSendHeight);
+  window.addEventListener('resize', flSendHeight);
   if(window.ResizeObserver){
-    new ResizeObserver(flSendHeight).observe(document.documentElement);
+    new ResizeObserver(flSendHeight).observe(document.querySelector('.fl-cal') || document.body);
   }
 })();
 </script>
